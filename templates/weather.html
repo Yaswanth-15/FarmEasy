@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* --- STABLE LAYOUT ENGINE --- */
+    :root {
+        --panel-bg: rgba(30, 41, 59, 0.7);
+        --panel-border: rgba(255, 255, 255, 0.1);
+    }
+
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        color: white;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    /* GRID: 2-Column System (Main + Sidebar) */
+    .weather-grid {
+        display: grid;
+        grid-template-columns: 1fr; /* Mobile Default */
+        gap: 24px;
+        margin-top: 20px;
+    }
+
+    /* Desktop Breakpoint */
+    @media (min-width: 1024px) {
+        .weather-grid {
+            grid-template-columns: 2fr 1fr; /* 66% / 33% Split */
+            align-items: start;
+        }
+    }
+
+    /* --- COMPONENTS --- */
+    .glass-card {
+        background: var(--panel-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--panel-border);
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .card-header {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #94a3b8;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* HERO */
+    .hero-section {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px 0;
+    }
+    .hero-temp {
+        font-size: 6rem;
+        font-weight: 300;
+        line-height: 1;
+        margin: 10px 0;
+        background: linear-gradient(180deg, #fff, #cbd5e1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* HOURLY SCROLL */
+    .hourly-track {
+        display: flex;
+        gap: 24px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        scrollbar-width: none;
+    }
+    .hourly-track::-webkit-scrollbar { display: none; }
+    
+    .time-node {
+        min-width: 60px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    /* AGRI GRID (2x2) */
+    .agri-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+    .agri-box {
+        background: rgba(255,255,255,0.05);
+        border-radius: 16px;
+        padding: 16px;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* FORECAST ROWS */
+    .forecast-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .forecast-row:last-child { border: none; }
+
+    /* SUN ARC */
+    .sun-visual {
+        position: relative;
+        height: 110px;        /* Fixed height for the visual area */
+        margin-top: 15px;
+        overflow: hidden;     /* CLIP the dashed line so it doesn't spill out */
+        width: 100%;
+    }
+    .sun-track-line {
+        width: 200px;         /* Fixed width circle for consistent arc */
+        height: 200px;
+        border: 2px dashed rgba(255,255,255,0.2);
+        border-radius: 50%;
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%); /* Centered Circle */
+    }
+    .sun-marker {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        background: #fbbf24;
+        box-shadow: 0 0 12px #fbbf24;
+        border-radius: 50%;
+        top: 20px;            /* Same top basis as track */
+        left: 50%;            /* Center (User can animate this later) */
+        transform: translate(-50%, -50%);
+        z-index: 2;
+    }
+
+</style>
+
+<div class="dashboard-container">
+
+    <!-- ALERT BANNER -->
+    {% if weather.advisories %}
+    <div style="margin-bottom: 20px;">
+        {% for alert in weather.advisories %}
+        <div class="glass-card" style="padding: 16px 24px; margin-bottom: 10px; border-left: 4px solid {% if alert.type=='danger' %}var(--danger-color){% elif alert.type=='warning' %}var(--warning-color){% else %}var(--primary-color){% endif %}; display: flex; align-items: center; justify-content: space-between;">
+            <div>
+                <strong style="color: {% if alert.type=='danger' %}var(--danger-color){% elif alert.type=='warning' %}var(--warning-color){% else %}var(--primary-color){% endif %};">{{ alert.title }}</strong>
+                <span style="color: #cbd5e1; margin-left: 10px; font-size: 0.9rem;">{{ alert.msg }}</span>
+            </div>
+            <i class="fa-solid fa-xmark" style="cursor: pointer; opacity: 0.5;" onclick="this.parentElement.style.display='none'"></i>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- HERO -->
+    <div class="hero-section">
+        <h2 style="margin: 0; font-size: 2rem; font-weight: 500;">{{ weather.name }}</h2>
+        <div style="color: #94a3b8; font-size: 0.9rem; margin-top: 6px;"><i class="fa-solid fa-location-dot"></i> Precise Location • Elev: {{ weather.elevation | round }}m</div>
+        
+        <div class="hero-temp">{{ weather.current.temp | round | int }}°</div>
+        
+        <div style="font-size: 1.4rem; font-weight: 500; text-transform: capitalize;">{{ weather.current.description }}</div>
+        <div style="color: #cbd5e1; margin-top: 8px;">
+            H:{{ weather.daily[0].max | round | int }}° L:{{ weather.daily[0].min | round | int }}° • Feels like {{ weather.current.feels_like | round | int }}°
+        </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="weather-grid">
+
+        <!-- LEFT COLUMN (Main Content) -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <!-- Hourly Forecast -->
+            <div class="glass-card">
+                <div class="card-header"><i class="fa-regular fa-clock"></i> 24-Hour Forecast</div>
+                <div class="hourly-track">
+                    {% for h in weather.hourly %}
+                    <div class="time-node">
+                        <div style="font-size: 0.8rem; color: #cbd5e1;">{{ h.time }}</div>
+                        <i class="{{ h.icon }}" style="font-size: 1.5rem; margin: 4px 0;"></i>
+                        <div style="font-weight: 600;">{{ h.temp | round | int }}°</div>
+                        <div style="font-size: 0.75rem; color: #60a5fa;">{{ h.precip_prob }}%</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Agri-Analytics -->
+            <div class="glass-card">
+                <div class="card-header"><i class="fa-solid fa-seedling"></i> Agriculture Analytics</div>
+                <div class="agri-grid">
+                    <div class="agri-box">
+                        <div style="font-size: 0.75rem; color: #94a3b8;">Soil Moisture (Surface)</div>
+                        <div style="font-size: 1.3rem; font-weight: 600; color: #4ade80;">{{ weather.current.soil_moisture }}</div>
+                        <div style="font-size: 0.7rem; color: #cbd5e1;">m³/m³</div>
+                    </div>
+                    <div class="agri-box">
+                        <div style="font-size: 0.75rem; color: #94a3b8;">Soil Moisture (Deep)</div>
+                        <div style="font-size: 1.3rem; font-weight: 600; color: #22c55e;">{{ weather.current.soil_moisture_deep }}</div>
+                        <div style="font-size: 0.7rem; color: #cbd5e1;">m³/m³</div>
+                    </div>
+                    <div class="agri-box">
+                        <div style="font-size: 0.75rem; color: #94a3b8;">Evapotranspiration</div>
+                        <div style="font-size: 1.3rem; font-weight: 600;">{{ weather.current.et0 }}</div>
+                        <div style="font-size: 0.7rem; color: #cbd5e1;">mm</div>
+                    </div>
+                    <div class="agri-box">
+                        <div style="font-size: 0.75rem; color: #94a3b8;">Solar Radiation</div>
+                        <div style="font-size: 1.3rem; font-weight: 600; color: #facc15;">{{ weather.current.radiation }}</div>
+                        <div style="font-size: 0.7rem; color: #cbd5e1;">W/m²</div>
+                    </div>
+                </div>
+                <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between;">
+                    <div>
+                         <div style="font-size: 0.8rem; font-weight: 600;">Effective Spraying Window</div>
+                         <div style="font-size: 0.8rem; color: {% if weather.current.wind > 15 %}#ef4444{% else %}#4ade80{% endif %};">
+                             {% if weather.current.wind > 15 %}High Wind Risk{% else %}Safe Conditions{% endif %}
+                         </div>
+                    </div>
+                    <i class="fa-solid fa-spray-can" style="font-size: 1.5rem; opacity: 0.5;"></i>
+                </div>
+            </div>
+
+            <!-- Risk Analysis (AQI & Flood) -->
+            <div class="glass-card">
+                <div class="card-header"><i class="fa-solid fa-shield-virus"></i> Risk Management</div>
+                
+                <!-- AQI -->
+                <div style="margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-size: 0.9rem;">Air Quality Index</span>
+                        <span style="font-weight: 700; color: {% if weather.air_quality.aqi < 50 %}var(--success-color){% else %}var(--danger-color){% endif %};">
+                            {{ weather.air_quality.aqi }} (US AQI)
+                        </span>
+                    </div>
+                    <div style="height: 6px; background: linear-gradient(90deg, #4ade80, #facc15, #ef4444); border-radius: 3px; position: relative;">
+                         <div style="position: absolute; top: -4px; width: 14px; height: 14px; background: white; border-radius: 50%; left: {{ (weather.air_quality.aqi / 300) * 100 }}%;"></div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;">
+                        <div style="text-align: center; background: rgba(255,255,255,0.03); padding: 8px; border-radius: 8px;">
+                            <div style="font-size: 0.7rem; color: #94a3b8;">PM2.5</div>
+                            <div style="font-weight: 600;">{{ weather.air_quality.pm2_5 }}</div>
+                        </div>
+                        <div style="text-align: center; background: rgba(255,255,255,0.03); padding: 8px; border-radius: 8px;">
+                            <div style="font-size: 0.7rem; color: #94a3b8;">NO2</div>
+                            <div style="font-weight: 600;">{{ weather.air_quality.no2 }}</div>
+                        </div>
+                         <div style="text-align: center; background: rgba(255,255,255,0.03); padding: 8px; border-radius: 8px;">
+                            <div style="font-size: 0.7rem; color: #94a3b8;">Ozone</div>
+                            <div style="font-weight: 600;">{{ weather.air_quality.ozone }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flood -->
+                <div style="border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-size: 0.9rem;">Flood Warning</span>
+                        <span style="font-weight: 700; color: {% if weather.flood.risk == 'High' %}var(--danger-color){% else %}var(--success-color){% endif %};">
+                            {{ weather.flood.risk }} Risk
+                        </span>
+                    </div>
+                    <div style="font-size: 0.9rem; color: #94a3b8; margin-top: 4px;">Discharge Forecast: {{ weather.flood.discharge | round }} m³/s</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN (Sidebar) -->
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            
+            <!-- 7-Day Forecast -->
+            <div class="glass-card">
+                <div class="card-header"><i class="fa-solid fa-calendar-week"></i> 7-Day Outlook</div>
+                <div style="display: flex; flex-direction: column; gap: 0;">
+                    {% for day in weather.daily %}
+                    <div class="forecast-row">
+                        <div style="width: 45px; font-weight: 500; font-size: 0.9rem;">
+                            {% if loop.index0 == 0 %}Today{% else %}{{ day.date.split('-')[2] }}{% endif %}
+                        </div>
+                        <div style="flex: 1; text-align: center;"><i class="{{ day.icon }}"></i></div>
+                        <div style="width: 30px; text-align: right; color: #94a3b8; font-size: 0.9rem;">{{ day.min | round | int }}°</div>
+                        <div style="width: 50px; padding: 0 10px;">
+                            <div style="height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; position: relative;">
+                                <div style="position: absolute; left: 10%; width: 60%; height: 100%; background: linear-gradient(90deg, #60a5fa, #facc15); border-radius: 2px;"></div>
+                            </div>
+                        </div>
+                        <div style="width: 30px; font-weight: 600; font-size: 0.9rem;">{{ day.max | round | int }}°</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Current Conditions Grid (2x2) -->
+            <div class="glass-card">
+                <div class="card-header"><i class="fa-solid fa-sliders"></i> Conditions</div>
+                <div class="agri-grid">
+                    <div class="agri-box">
+                        <div style="font-size: 0.7rem; color: #94a3b8;"><i class="fa-solid fa-wind"></i> Wind</div>
+                        <div style="font-weight: 600;">{{ weather.current.wind }} <span style="font-size:0.7rem;">km/h</span></div>
+                    </div>
+                    <div class="agri-box">
+                        <div style="font-size: 0.7rem; color: #94a3b8;"><i class="fa-solid fa-droplet"></i> Humidity</div>
+                        <div style="font-weight: 600;">{{ weather.current.humidity }}%</div>
+                    </div>
+                    <div class="agri-box">
+                        <div style="font-size: 0.7rem; color: #94a3b8;"><i class="fa-solid fa-gauge"></i> Pressure</div>
+                        <div style="font-weight: 600;">{{ weather.current.pressure }} <span style="font-size:0.7rem;">hPa</span></div>
+                    </div>
+                    <div class="agri-box">
+                        <div style="font-size: 0.7rem; color: #94a3b8;"><i class="fa-solid fa-eye"></i> Visibility</div>
+                        <div style="font-weight: 600;">{{ weather.current.visibility }} <span style="font-size:0.7rem;">km</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sun Tracker -->
+            <div class="glass-card">
+                 <div class="card-header"><i class="fa-solid fa-sun"></i> Sun Tracker</div>
+                 <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 5px;">
+                     <div>Rise: <strong>{{ weather.daily[0].sunrise }}</strong></div>
+                     <div>Set: <strong>{{ weather.daily[0].sunset }}</strong></div>
+                 </div>
+                 <div class="sun-visual">
+                     <div class="sun-track-line"></div>
+                     <div class="sun-marker"></div>
+                     <!-- Horizon -->
+                     <div style="position: absolute; bottom: 0; width: 100%; height: 1px; background: rgba(255,255,255,0.1);"></div>
+                 </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

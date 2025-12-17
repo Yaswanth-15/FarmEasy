@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-bottom: 40px;">
+    <h1 style="font-size: 2.2rem; margin-bottom: 10px;">Prediction Engine</h1>
+    <p style="color: #94a3b8; margin: 0;">AI-Driven Crop Assignment logic powered by Soil Analysis.</p>
+</div>
+
+<div class="grid grid-cols-2">
+    <!-- Left: Inputs -->
+    <div>
+        <div class="glass-card">
+            <div class="flex-between" style="margin-bottom: 20px;">
+                <h3 style="margin: 0;"><i class="fa-solid fa-sliders"></i> Configuration</h3>
+            </div>
+            
+            <form method="POST">
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px; color: #cbd5e1; font-weight: 500;">Select Farmer Profile</label>
+                    <select name="farmer_id" required style="font-size: 1rem; padding: 16px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(139, 92, 246, 0.3); color: white; border-radius: 12px; cursor: pointer;">
+                        <option value="" disabled selected>Choose a farmer...</option>
+                        {% for f in farmers %}
+                        <option value="{{ f.id }}" {% if farmer and farmer.id == f.id %}selected{% endif %}>{{ f.name_en }} ({{ f.total_land_area }} acres)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <label style="display: block; margin-bottom: 10px; color: #cbd5e1; font-weight: 500;">Output Language</label>
+                    <div style="display: flex; gap: 20px;">
+                        <label style="cursor: pointer; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); padding: 10px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                            <input type="radio" name="lang" value="en" {% if not selected_lang or selected_lang == 'en' %}checked{% endif %}> English
+                        </label>
+                        <label style="cursor: pointer; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); padding: 10px 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                            <input type="radio" name="lang" value="te" {% if selected_lang == 'te' %}checked{% endif %}> Telugu
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.1rem; padding: 16px;">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Run AI Analysis
+                </button>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="glass-card" style="margin-top: 24px;">
+            <h3 style="font-size: 1rem; color: #94a3b8; text-transform: uppercase; margin-bottom: 15px;">Detected Environment</h3>
+            <div class="grid grid-cols-2" style="gap: 16px;">
+                <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 0.8rem; color: #94a3b8;">Soil Type</div>
+                    <div style="font-weight: 600; font-size: 1.1rem;">{{ soil.type }}</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 0.8rem; color: #94a3b8;">Soil pH</div>
+                    <div style="font-weight: 600; font-size: 1.1rem;">{{ soil.ph }}</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 0.8rem; color: #94a3b8;">Nitrogen Level</div>
+                    <div style="font-weight: 600; font-size: 1.1rem;">{{ soil.N }} <span style="font-size:0.8rem;">kg/ha</span></div>
+                </div>
+                <div style="background: rgba(255,255,255,0.03); padding: 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 0.8rem; color: #94a3b8;">Avg Rainfall</div>
+                    <div style="font-weight: 600; font-size: 1.1rem;">{{ soil.rainfall }} <span style="font-size:0.8rem;">mm</span></div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right: Results -->
+    <div>
+        {% if result %}
+        <div class="glass-card" style="border: 2px solid rgba(16, 185, 129, 0.3); box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);">
+            <div class="flex-between">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="background: var(--success-color); color: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h2 style="color: white; margin: 0; font-size: 1.25rem;">AI Recommendation</h2>
+                </div>
+                {% if audio_file %}
+                <audio controls autoplay style="height: 36px; border-radius: 20px;">
+                    <source src="{{ url_for('static', filename='audio/' + audio_file) }}" type="audio/mpeg">
+                </audio>
+                {% endif %}
+            </div>
+            
+            <div style="margin: 24px 0; padding: 20px; background: rgba(255,255,255,0.05); border-radius: 16px; font-style: italic; font-size: 1.1rem; border-left: 4px solid var(--success-color);">
+                "{{ rec_text }}"
+            </div>
+
+            <h3 style="font-size: 1rem; color: #94a3b8; text-transform: uppercase; margin-bottom: 20px;">Market Opportunity Analysis</h3>
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                {% for crop in top_crops %}
+                <div style="margin-bottom: 20px;">
+                    <div class="flex-between" style="font-size: 0.95rem; margin-bottom: 8px;">
+                        <div>
+                            <strong>{{ crop.name }}</strong>
+                            <span style="color: #64748b; font-size: 0.85rem; margin-left: 5px;">Current Price: ₹{{ crop.price }}/q</span>
+                        </div>
+                        <span style="font-weight: 700; color: {% if loop.index == 1 %}var(--success-color){% else %}var(--warning-color){% endif %};">{{ crop.score }}% Match</span>
+                    </div>
+                    
+                    <div class="progress-bar-container" style="height: 8px; background: rgba(255,255,255,0.05); margin-bottom: 12px;">
+                        <div class="progress-bar-fill" style="width: {{ crop.score }}%; background: {% if loop.index == 1 %}var(--success-gradient){% else %}linear-gradient(90deg, #f59e0b, #d97706){% endif %};"></div>
+                    </div>
+                    
+                    <div style="text-align: right;">
+                         <form action="{{ url_for('assign_crop') }}" method="POST">
+                             <input type="hidden" name="farmer_id" value="{{ farmer.id }}">
+                             <input type="hidden" name="crop_name" value="{{ crop.name }}">
+                             
+                             {% if loop.index == 1 %}
+                             <button type="submit" class="btn btn-success" style="padding: 8px 20px; font-size: 0.85rem; width: 100%;">
+                                <i class="fa-solid fa-check-circle"></i> Confirm Assignment
+                             </button>
+                             {% else %}
+                             <button type="submit" class="btn" style="padding: 8px 20px; font-size: 0.85rem; width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #94a3b8; box-shadow: none;">
+                                <i class="fa-regular fa-circle"></i> Assign Alternative
+                             </button>
+                             {% endif %}
+                         </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="glass-card" style="text-align: center; padding: 60px 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; box-sizing: border-box;">
+            <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                <i class="fa-solid fa-microchip" style="font-size: 3rem; color: #64748b;"></i>
+            </div>
+            <h3 style="margin-bottom: 10px;">Ready to Analyze</h3>
+            <p style="color: #94a3b8; max-width: 300px; margin: 0 auto;">Select a farmer profile and configure language settings to generate a crop plan.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex-between" style="margin-bottom: 40px; align-items: flex-end;">
+    <div>
+        <h1 style="font-size: 2.5rem; margin-bottom: 5px;">Farm Command</h1>
+        <p style="color: #94a3b8; font-size: 1.1rem; margin: 0;">Real-time agricultural insights.</p>
+    </div>
+    <div style="font-size: 0.9rem; color: #64748b; background: rgba(255,255,255,0.05); padding: 8px 16px; border-radius: 20px;">
+        <i class="fa-solid fa-circle-dot" style="color: var(--success-color); margin-right: 5px; font-size: 0.7rem;"></i> Systems Nominal
+    </div>
+</div>
+
+<!-- TOP STATS GRID -->
+<div class="grid grid-cols-3">
+    <!-- Card 1 -->
+    <div class="glass-card">
+        <div class="flex-between">
+            <div>
+                <h4 style="color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Farmers Managed</h4>
+                <div style="font-size: 3rem; font-weight: 800; color: white; line-height: 1.1;">{{ farmers }}</div>
+            </div>
+            <div style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 16px;">
+                <i class="fa-solid fa-users" style="color: var(--success-color); font-size: 1.75rem;"></i>
+            </div>
+        </div>
+        <div style="margin-top: 15px; font-size: 0.85rem; color: #64748b;">
+            <i class="fa-solid fa-users-viewfinder"></i> Active profiles in database
+        </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="glass-card">
+        <div class="flex-between">
+            <div>
+                <h4 style="color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Active Assignments</h4>
+                <div style="font-size: 3rem; font-weight: 800; color: white; line-height: 1.1;">{{ crops }}</div>
+            </div>
+            <div style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); border-radius: 16px;">
+                <i class="fa-solid fa-wheat-awn" style="color: #3b82f6; font-size: 1.75rem;"></i>
+            </div>
+        </div>
+        <div style="margin-top: 15px; font-size: 0.85rem; color: #64748b;">
+            Currently growing phases
+        </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="glass-card">
+        <div class="flex-between">
+            <div>
+                <h4 style="color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Weather Alerts</h4>
+                <div style="font-size: 3rem; font-weight: 800; color: {% if alerts > 0 %}var(--warning-color){% else %}white{% endif %}; line-height: 1.1;">{{ alerts }}</div>
+            </div>
+            <div style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 16px;">
+                <i class="fa-solid fa-bolt" style="color: var(--warning-color); font-size: 1.75rem;"></i>
+            </div>
+        </div>
+        <div style="margin-top: 15px; font-size: 0.85rem; color: #64748b;">
+            <i class="fa-solid fa-tower-broadcast"></i> Local monitoring active
+        </div>
+    </div>
+</div>
+
+<!-- LAYOUT SPLIT (Desktop Only) -->
+<div class="dashboard-layout" style="margin-top: 30px;">
+    
+    <!-- LEFT: RECENT ACTIVITY FEED -->
+    <div class="glass-card" style="min-height: 400px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column;">
+        <div class="flex-between" style="margin-bottom: 25px;">
+            <h3 style="margin: 0; font-size: 1.25rem;"><i class="fa-solid fa-satellite-dish" style="color: var(--primary-color); margin-right: 10px;"></i> Live Activity Feed</h3>
+            <span class="badge badge-blue">Real-Time</span>
+        </div>
+        
+        <div style="display: flex; flex-direction: column; gap: 0;">
+            {% for act in activities %}
+            <div style="display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <!-- Avatar / Icon -->
+                <div style="width: 48px; height: 48px; background: {% if act.type == 'farmer' %}rgba(16, 185, 129, 0.1){% else %}rgba(59, 130, 246, 0.1){% endif %}; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                     {% if act.type == 'farmer' %}
+                     <i class="fa-solid fa-user-plus" style="color: var(--success-color); font-size: 1.2rem;"></i>
+                     {% else %}
+                     <i class="fa-solid fa-seedling" style="color: #3b82f6; font-size: 1.2rem;"></i>
+                     {% endif %}
+                </div>
+                
+                <!-- Content -->
+                <div style="flex: 1;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                        <strong style="font-size: 1.05rem;">{{ act.name }}</strong>
+                        <span style="font-size: 0.8rem; color: #64748b;">{{ act.date }}</span>
+                    </div>
+                    <div style="font-size: 0.95rem; color: #cbd5e1;">        
+                        {{ act.action }}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 40px; color: #64748b;">
+                <i class="fa-solid fa-wind" style="font-size: 2rem; margin-bottom: 10px; opacity: 0.5;"></i>
+                <p>No recent activity performed.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if activities %}
+        <div style="padding-top: 20px; text-align: right; margin-top: auto;">
+            <a href="{{ url_for('manage_farmers') }}" style="font-size: 0.9rem; color: #a78bfa; font-weight: 600;">View Full History <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- RIGHT: QUICK ACTIONS SIDEBAR -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Large CTA -->
+        <a href="{{ url_for('prediction') }}" class="glass-card" style="display: block; position: relative; overflow: hidden; border: 1px solid rgba(16, 185, 129, 0.3);">
+            <div style="position: absolute; top: -30px; right: -30px; font-size: 8rem; opacity: 0.05; transform: rotate(15deg);"><i class="fa-solid fa-microchip"></i></div>
+            <h3 style="margin-bottom: 10px; color: var(--success-color);">AI Prediction</h3>
+            <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 20px;">Generate crop plans using soil analysis engine.</p>
+            <div class="btn btn-success" style="width: 100%;">Launch Engine <i class="fa-solid fa-rocket"></i></div>
+        </a>
+
+        <!-- Admin Actions -->
+        <div class="glass-card">
+            <h3 style="font-size: 0.9rem; color: #94a3b8; text-transform: uppercase; margin-bottom: 15px;">Admin Tools</h3>
+            
+            <a href="{{ url_for('manage_farmers') }}" style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px; color: white;">
+                <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.05); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-user-group"></i>
+                </div>
+                <div>
+                     <div style="font-weight: 600;">Manage Farmers</div>
+                     <div style="font-size: 0.8rem; color: #64748b;">Add/Edit profiles</div>
+                </div>
+            </a>
+            
+            <a href="{{ url_for('weather') }}" style="display: flex; align-items: center; gap: 15px; color: white;">
+                <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.05); border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fa-solid fa-cloud"></i>
+                </div>
+                <div>
+                     <div style="font-weight: 600;">Weather Station</div>
+                     <div style="font-size: 0.8rem; color: #64748b;">Live Dashboard</div>
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

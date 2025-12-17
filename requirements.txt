@@ -1,0 +1,6 @@
+flask
+flask_sqlalchemy
+requests
+gTTS
+python-dotenv
+gunicorn

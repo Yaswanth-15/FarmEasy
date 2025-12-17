@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; height: 80vh;">
+    <div class="glass-card" style="width: 100%; max-width: 400px; text-align: center;">
+        <i class="fa-solid fa-seedling" style="color: var(--success-color); font-size: 3rem; margin-bottom: 20px;"></i>
+        <h2 style="margin-bottom: 10px;">Welcome to FarmEasy</h2>
+        <p style="color: #94a3b8; margin-bottom: 30px;">Smart Crop Management System</p>
+        
+        <form action="{{ url_for('dashboard') }}" style="display: flex; flex-direction: column; gap: 15px;">
+            <input type="text" placeholder="Username" value="Admin" required>
+            <input type="password" placeholder="Password" value="password" required>
+            <button type="submit" class="btn btn-success" style="padding: 12px;">Login</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
