@@ -48,8 +48,12 @@ def getNews(category):
     }
 
     if not news_data:
-        newsDictionary['success'] = response.json()['error']
-        newsDictionary['error'] = 'Invalid Category'
+        newsDictionary['success'] = False
+        newsDictionary['error'] = 'Invalid Category or Backend API Error'
+        try:
+            newsDictionary['error'] = response.json().get('error', newsDictionary['error'])
+        except Exception:
+            pass
         return newsDictionary
 
     for entry in news_data:
