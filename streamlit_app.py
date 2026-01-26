@@ -12,27 +12,19 @@ st.set_page_config(
 # Custom CSS
 st.markdown("""
 <style>
-    .news-card {
-        padding: 20px;
-        border-radius: 10px;
-        background-color: #f0f2f6;
-        margin-bottom: 20px;
-    }
     .news-title {
         font-size: 20px;
         font-weight: bold;
         margin-bottom: 10px;
-        color: #1f2937;
     }
     .news-meta {
         font-size: 14px;
-        color: #6b7280;
+        opacity: 0.7;
         margin-bottom: 10px;
     }
     .news-content {
         font-size: 16px;
         line-height: 1.6;
-        color: #374151;
     }
     .stButton button {
         width: 100%;
