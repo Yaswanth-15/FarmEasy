@@ -219,27 +219,46 @@ class DemandService:
         return scored_crops
 
 class AIService:
+    _soil_data_cache = None
+
     @staticmethod
     def get_soil_data(lat, lon):
         # Find nearest point in CSV (simple implementation using Euclidian distance)
         # Assuming soil.csv is small
+
+        # Initialize cache if needed
+        if AIService._soil_data_cache is None:
+            try:
+                with open('data/soil.csv', 'r') as f:
+                    reader = csv.DictReader(f)
+                    data = []
+                    for row in reader:
+                        # Pre-convert lat/lon to float for faster distance calc
+                        row['lat'] = float(row['lat'])
+                        row['lon'] = float(row['lon'])
+                        data.append(row)
+                    AIService._soil_data_cache = data
+            except FileNotFoundError:
+                AIService._soil_data_cache = []
+                return {"type": "Unknown", "ph": 7}
+
         closest_data = None
         min_dist = float('inf')
         
-        try:
-            with open('data/soil.csv', 'r') as f:
-                reader = csv.DictReader(f)
-                for row in reader:
-                    d_lat = float(row['lat'])
-                    d_lon = float(row['lon'])
-                    dist = math.sqrt((d_lat - float(lat))**2 + (d_lon - float(lon))**2)
-                    
-                    if dist < min_dist:
-                        min_dist = dist
-                        closest_data = row
-            return closest_data
-        except FileNotFoundError:
-            return {"type": "Unknown", "ph": 7}
+        # Iterate over cached data
+        for row in AIService._soil_data_cache:
+            d_lat = row['lat']
+            d_lon = row['lon']
+            dist = math.sqrt((d_lat - float(lat))**2 + (d_lon - float(lon))**2)
+
+            if dist < min_dist:
+                min_dist = dist
+                closest_data = row
+
+        if closest_data is None:
+             return {"type": "Unknown", "ph": 7}
+
+        return closest_data
 
     @staticmethod
     def get_recommendation_text(soil_data, best_crop, lang='en'):
