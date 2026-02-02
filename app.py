@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for
 from models import db, Farmer, CropAssignment
+from sqlalchemy.orm import joinedload
 from datetime import datetime
 import os
 
@@ -33,7 +34,7 @@ def dashboard():
     
     # Fetch recent activities (Real Data)
     recent_farmers = Farmer.query.order_by(Farmer.created_at.desc()).limit(10).all()
-    recent_crops = CropAssignment.query.order_by(CropAssignment.created_at.desc()).limit(10).all()
+    recent_crops = CropAssignment.query.options(joinedload(CropAssignment.farmer)).order_by(CropAssignment.created_at.desc()).limit(10).all()
     
     activity_list = []
     
@@ -52,7 +53,7 @@ def dashboard():
         })
         
     for c in recent_crops:
-        farmer = Farmer.query.get(c.farmer_id)
+        farmer = c.farmer
         if farmer:
             # Prefer precise created_at, fallback to start_date which is just Date
             ts = c.created_at if c.created_at else datetime.combine(c.start_date, datetime.min.time())
