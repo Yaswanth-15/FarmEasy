@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inshorts News Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>News<span class="highlight">Dash</span></h2>
+            </div>
+            <nav>
+                <ul id="category-list">
+                    <li class="active" data-category="all"><i class="fas fa-globe"></i> All News</li>
+                    <li data-category="national"><i class="fas fa-flag"></i> National</li>
+                    <li data-category="business"><i class="fas fa-briefcase"></i> Business</li>
+                    <li data-category="sports"><i class="fas fa-futbol"></i> Sports</li>
+                    <li data-category="world"><i class="fas fa-globe-americas"></i> World</li>
+                    <li data-category="politics"><i class="fas fa-landmark"></i> Politics</li>
+                    <li data-category="technology"><i class="fas fa-microchip"></i> Technology</li>
+                    <li data-category="startup"><i class="fas fa-rocket"></i> Startup</li>
+                    <li data-category="entertainment"><i class="fas fa-film"></i> Entertainment</li>
+                    <li data-category="science"><i class="fas fa-flask"></i> Science</li>
+                    <li data-category="automobile"><i class="fas fa-car"></i> Automobile</li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header>
+                <h1 id="page-title">Top Stories</h1>
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Search in current view...">
+                    <i class="fas fa-search"></i>
+                </div>
+            </header>
+
+            <div id="news-container" class="news-grid">
+                <!-- News cards will be inserted here -->
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Fetching latest news...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

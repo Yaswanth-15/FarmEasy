@@ -1,6 +1,13 @@
-flask
-flask_sqlalchemy
+beautifulsoup4
+Flask
+Jinja2
+lxml
+MarkupSafe
 requests
-gTTS
-python-dotenv
+urllib3
+Werkzeug
+bs4
 gunicorn
+flask-cors
+pytz
+streamlit
